@@ -1,0 +1,43 @@
+{
+  "name": "youtube-intelligent-scraper",
+  "version": "1.0.0",
+  "description": "Intelligent YouTube channel scraper with AI-powered relevance analysis",
+  "type": "module",
+  "main": "src/index.js",
+  "scripts": {
+    "scrape": "node src/cli/scrape.js",
+    "analyze": "node src/cli/analyze.js",
+    "export": "node src/cli/export.js",
+    "pipeline": "node src/cli/pipeline.js run",
+    "pipeline:new": "node src/cli/pipeline.js run --new-only",
+    "pipeline:watch": "node src/cli/pipeline.js watch",
+    "terminal-analyze": "node src/cli/terminal-analyze.js run",
+    "init-db": "node src/database/migrations.js",
+    "dev": "node --watch src/cli/scrape.js",
+    "test": "node --test"
+  },
+  "keywords": [
+    "youtube",
+    "scraper",
+    "ai",
+    "claude",
+    "transcript",
+    "video-analysis"
+  ],
+  "author": "AiDan.Systems",
+  "license": "MIT",
+  "dependencies": {
+    "@anthropic-ai/sdk": "^0.20.0",
+    "@supabase/supabase-js": "^2.45.0",
+    "chalk": "^5.3.0",
+    "cli-table3": "^0.6.3",
+    "commander": "^12.0.0",
+    "dotenv": "^16.4.5",
+    "googleapis": "^133.0.0",
+    "ora": "^8.0.1"
+  },
+  "devDependencies": {},
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}

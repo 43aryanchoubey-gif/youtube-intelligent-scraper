@@ -1,0 +1,23 @@
+[build]
+  base = "web"
+  command = "if [ \"$(uname)\" = \"Linux\" ]; then curl -sSL https://github.com/yt-dlp/yt-dlp/releases/latest/download/yt-dlp_linux -o netlify/functions/yt-dlp_linux && chmod +x netlify/functions/yt-dlp_linux; fi && npm run build"
+  publish = ".next"
+
+[build.environment]
+  NODE_VERSION = "20"
+
+[functions]
+  directory = "netlify/functions"
+  node_bundler = "esbuild"
+  included_files = ["netlify/functions/yt-dlp_linux"]
+
+# Scheduled functions (defined in function config exports):
+# pipeline-cron         — every 10 min  (YouTube scrape + transcript + Claude analysis)
+# github-releases-cron  — every 2 hours (GitHub .atom feeds, authenticated PAT, 21 repos)
+# reddit-top-cron       — every 1 hour  (Reddit .json top posts, 3 subreddits, no auth)
+
+[functions."pipeline-cron"]
+  schedule = "*/10 * * * *"
+
+[[plugins]]
+  package = "@netlify/plugin-nextjs"

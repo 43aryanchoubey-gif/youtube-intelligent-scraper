@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: system-ui, sans-serif; width: 280px; padding: 16px; background: #0f0f0f; color: #fff; }
+    h1 { font-size: 14px; font-weight: 600; margin-bottom: 14px; display: flex; align-items: center; gap: 6px; }
+    h1 span { width: 8px; height: 8px; border-radius: 50%; background: #4ade80; display: inline-block; }
+    .section { background: #1a1a1a; border-radius: 8px; padding: 12px; margin-bottom: 10px; }
+    .label { font-size: 11px; color: #888; margin-bottom: 6px; }
+    .count { font-size: 22px; font-weight: 700; color: #fff; }
+    .count small { font-size: 12px; font-weight: 400; color: #888; margin-left: 4px; }
+    .btn { width: 100%; padding: 10px; border-radius: 7px; border: none; font-size: 13px; font-weight: 600; cursor: pointer; transition: opacity .15s; }
+    .btn:disabled { opacity: 0.4; cursor: not-allowed; }
+    .btn-primary { background: #ef4444; color: #fff; }
+    .btn-primary:not(:disabled):hover { opacity: 0.85; }
+    .btn-stop { background: #374151; color: #fff; margin-top: 8px; }
+    .btn-stop:not(:disabled):hover { opacity: 0.8; }
+    .progress-bar { height: 6px; background: #2a2a2a; border-radius: 3px; overflow: hidden; margin-top: 10px; }
+    .progress-fill { height: 100%; background: #4ade80; border-radius: 3px; transition: width .3s; }
+    .stats { display: flex; gap: 8px; margin-top: 10px; }
+    .stat { flex: 1; background: #111; border-radius: 6px; padding: 8px; text-align: center; }
+    .stat-num { font-size: 16px; font-weight: 700; }
+    .stat-label { font-size: 10px; color: #666; margin-top: 2px; }
+    .current { font-size: 11px; color: #aaa; margin-top: 8px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .link { display: block; text-align: center; font-size: 11px; color: #60a5fa; text-decoration: none; margin-top: 12px; }
+    .link:hover { text-decoration: underline; }
+    .idle-msg { font-size: 12px; color: #666; text-align: center; padding: 8px 0; }
+  </style>
+</head>
+<body>
+  <h1><span id="dot"></span> YT Transcript Capture</h1>
+
+  <div class="section">
+    <div class="label">Videos missing transcripts</div>
+    <div class="count" id="missingCount">…<small>loading</small></div>
+  </div>
+
+  <button class="btn btn-primary" id="startBtn" disabled>Start Auto-Capture</button>
+  <button class="btn btn-stop" id="stopBtn" style="display:none">Stop</button>
+
+  <div id="progressSection" style="display:none">
+    <div class="progress-bar"><div class="progress-fill" id="progressFill" style="width:0%"></div></div>
+    <div class="stats">
+      <div class="stat"><div class="stat-num" id="statDone">0</div><div class="stat-label">Saved</div></div>
+      <div class="stat"><div class="stat-num" id="statSkipped">0</div><div class="stat-label">No captions</div></div>
+      <div class="stat"><div class="stat-num" id="statFailed">0</div><div class="stat-label">Errors</div></div>
+    </div>
+    <div class="current" id="currentTitle"></div>
+  </div>
+
+  <div class="idle-msg" id="idleMsg" style="display:none">All done!</div>
+
+  <div style="font-size:11px;color:#555;text-align:center;margin-top:8px;">Auto-runs every 60 min · no YouTube browsing needed</div>
+  <a href="https://youtubeintelligent-scraper.netlify.app/videos" target="_blank" class="link" style="margin-top:6px;">Open app →</a>
+
+  <script src="popup.js"></script>
+</body>
+</html>

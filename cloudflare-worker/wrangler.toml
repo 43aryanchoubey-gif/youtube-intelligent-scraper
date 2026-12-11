@@ -1,0 +1,8 @@
+name = "yt-transcript"
+main = "src/index.ts"
+compatibility_date = "2024-11-01"
+compatibility_flags = ["nodejs_compat"]
+
+[vars]
+# Add ALLOWED_ORIGIN in Cloudflare dashboard → Workers → yt-transcript → Settings → Variables
+# e.g. ALLOWED_ORIGIN = "https://youtubeintelligent-scraper.netlify.app"

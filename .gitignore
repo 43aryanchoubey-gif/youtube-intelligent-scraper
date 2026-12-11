@@ -1,0 +1,14 @@
+node_modules/
+.env
+.env.local
+.env.*
+!.env.example
+.next/
+.netlify/
+logs/
+data/
+exports/
+*.log
+.DS_Store
+yt-dlp
+yt-dlp_linux
