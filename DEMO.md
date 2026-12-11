@@ -53,7 +53,7 @@ UCW5YeuERMmlnqo4oq8vwUpg
 
 ```bash
 # Navigate to project
-cd ~/Documents/MasterClaude/projects/youtube-intelligent-scraper
+cd youtube-intelligent-scraper
 
 # Copy environment template
 cp .env.example .env

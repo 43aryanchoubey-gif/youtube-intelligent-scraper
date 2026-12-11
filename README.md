@@ -22,6 +22,10 @@ Automatically scrape YouTube channels, download transcripts, analyze content wit
 ## 📋 Prerequisites
 
 - **Node.js** 18+ (https://nodejs.org/)
+- **Python 3** with `youtube-transcript-api` — required for fetching transcripts:
+  ```bash
+  pip3 install youtube-transcript-api
+  ```
 - **YouTube Data API Key** (free, instructions below)
 - **Anthropic Claude API Key** (for AI analysis)
 
@@ -29,16 +33,18 @@ Automatically scrape YouTube channels, download transcripts, analyze content wit
 
 ## 🔧 Installation
 
-### 1. Clone/Download Project
+### 1. Clone the repo
 
 ```bash
-cd ~/Documents/MasterClaude/projects/youtube-intelligent-scraper
+git clone https://github.com/43aryanchoubey-gif/youtube-intelligent-scraper.git
+cd youtube-intelligent-scraper
 ```
 
 ### 2. Install Dependencies
 
 ```bash
-npm install
+npm install                              # Node packages
+pip3 install youtube-transcript-api      # Python transcript fetcher
 ```
 
 ### 3. Get API Keys

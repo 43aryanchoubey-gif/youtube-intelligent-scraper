@@ -5,7 +5,7 @@
 #
 # To install the cron job:
 #   crontab -e
-#   Add: 0 */4 * * * /Users/aryanchoubey/Documents/MasterClaude/projects/youtube-intelligent-scraper/run-pipeline.sh
+#   Add: 0 */4 * * * /path/to/youtube-intelligent-scraper/run-pipeline.sh
 
 set -euo pipefail
 

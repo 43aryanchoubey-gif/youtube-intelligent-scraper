@@ -82,7 +82,7 @@ Now let's add these keys to the scraper:
 
 ### 1. Navigate to the project:
 ```bash
-cd ~/Documents/MasterClaude/projects/youtube-intelligent-scraper
+cd youtube-intelligent-scraper
 ```
 
 ### 2. Create .env file from template:
