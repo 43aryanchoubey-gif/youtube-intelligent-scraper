@@ -307,9 +307,9 @@ nano .env  # Add your keys
 tree -L 3 -I 'node_modules'
 ```
 
-**Check database:**
+**Check what's stored (reads from Supabase):**
 ```bash
-sqlite3 data/youtube.db "SELECT COUNT(*) FROM videos;"
+npm run scrape stats
 ```
 
 ---

@@ -265,6 +265,48 @@ export async function getUserSettingValue(userId, key) {
 
 // ─── Statistics Queries ───────────────────────────────────────────────────────
 
+// Video ids that have no transcript yet (for `scrape transcripts`).
+export async function getVideoIdsMissingTranscripts(limit) {
+  const supabase = getSupabase()
+  const { data: withT } = await supabase.from('transcripts').select('video_id')
+  const haveSet = new Set((withT || []).map(r => r.video_id))
+  const { data: videos, error } = await supabase
+    .from('videos')
+    .select('id')
+    .order('created_at', { ascending: false })
+    .limit(limit ? limit * 4 : 1000)
+  if (error) throw error
+  const ids = (videos || []).map(r => r.id).filter(id => !haveSet.has(id))
+  return limit ? ids.slice(0, limit) : ids
+}
+
+// Video ids with no relevance score at all (any user) — for `analyze all`.
+export async function getUnscoredVideoIds(limit) {
+  const supabase = getSupabase()
+  const { data: scored } = await supabase.from('relevance_scores').select('video_id')
+  const scoredSet = new Set((scored || []).map(r => r.video_id))
+  const { data: videos, error } = await supabase
+    .from('videos')
+    .select('id')
+    .order('created_at', { ascending: false })
+    .limit(limit ? limit * 4 : 1000)
+  if (error) throw error
+  const ids = (videos || []).map(r => r.id).filter(id => !scoredSet.has(id))
+  return limit ? ids.slice(0, limit) : ids
+}
+
+// Scored videos with the full detail the export CLI needs, score >= minScore.
+export async function getScoredVideos(minScore = 0) {
+  const supabase = getSupabase()
+  const { data, error } = await supabase
+    .from('relevance_scores')
+    .select('score, key_topics, estimated_learning_value, watch_priority, prerequisites, key_takeaways, reasoning, videos(id, title, description, url, duration, views, upload_date, channels(name, url), transcripts(full_text))')
+    .gte('score', minScore)
+    .order('score', { ascending: false })
+  if (error) throw error
+  return data || []
+}
+
 export async function getOverviewStats() {
   const supabase = getSupabase()
   const [channels, videos, transcripts, analyzed, watched, avgScore] = await Promise.all([

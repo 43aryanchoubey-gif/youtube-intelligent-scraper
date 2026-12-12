@@ -6,8 +6,7 @@
 
 import Anthropic from '@anthropic-ai/sdk';
 import dotenv from 'dotenv';
-import { getDatabase } from '../database/migrations.js';
-import { videoQueries, transcriptQueries, relevanceQueries } from '../database/queries.js';
+import { getVideoById, getTranscriptByVideoId, upsertRelevanceScore } from '../database/queries.js';
 import { formatDuration } from '../scraper/youtube-api.js';
 import { summarizeTranscript } from '../scraper/transcript.js';
 import {
@@ -165,12 +164,13 @@ function parseAnalysisResponse(responseText) {
  * Analyze a single video for relevance.
  * Developer context is derived automatically — no userInterests parameter needed.
  */
-export async function analyzeVideoRelevance(videoId, _userInterests, db = getDatabase()) {
+export async function analyzeVideoRelevance(videoId, _userInterests) {
   try {
-    const video = videoQueries.findById(db).get(videoId);
+    const video = await getVideoById(videoId);
     if (!video) throw new Error(`Video not found: ${videoId}`);
+    video.channel_name = video.channels?.name || 'Unknown';
 
-    const transcriptRow = transcriptQueries.findByVideoId(db).get(videoId);
+    const transcriptRow = await getTranscriptByVideoId(videoId);
     const transcript = transcriptRow ? transcriptRow.full_text : null;
     const transcriptSummary = transcript
       ? summarizeTranscript(transcript, 800)
@@ -187,18 +187,18 @@ export async function analyzeVideoRelevance(videoId, _userInterests, db = getDat
 
     const analysis = parseAnalysisResponse(message.content[0].text);
 
-    const insertRelevance = relevanceQueries.insert(db);
-    insertRelevance.run(
-      videoId,
-      analysis.score,
-      JSON.stringify(DEVELOPER_FOCUS_AREAS),
-      JSON.stringify(analysis.key_topics),
-      analysis.reasoning,
-      analysis.watch_priority,
-      analysis.estimated_learning_value,
-      JSON.stringify(analysis.prerequisites),
-      JSON.stringify(analysis.key_takeaways),
-    );
+    await upsertRelevanceScore({
+      video_id: videoId,
+      user_id: null,
+      score: analysis.score,
+      user_interests: JSON.stringify(DEVELOPER_FOCUS_AREAS),
+      key_topics: JSON.stringify(analysis.key_topics),
+      reasoning: analysis.reasoning,
+      watch_priority: analysis.watch_priority,
+      estimated_learning_value: analysis.estimated_learning_value,
+      prerequisites: JSON.stringify(analysis.prerequisites),
+      key_takeaways: JSON.stringify(analysis.key_takeaways),
+    });
 
     console.log(`   Score: ${analysis.score}/100 | Level: ${analysis.estimated_learning_value} | Category: ${analysis.key_topics[0]}`);
 
@@ -216,7 +216,6 @@ export async function analyzeVideoRelevance(videoId, _userInterests, db = getDat
 export async function analyzeMultipleVideos(videoIds, _userInterests, options = {}) {
   const {
     concurrency = 5,
-    db = getDatabase(),
   } = options;
 
   // Log the auto-derived context so the developer can verify it
@@ -236,7 +235,7 @@ export async function analyzeMultipleVideos(videoIds, _userInterests, options = 
 
     const batchResults = await Promise.all(
       batch.map(videoId =>
-        analyzeVideoRelevance(videoId, null, db).catch(error => ({
+        analyzeVideoRelevance(videoId, null).catch(error => ({
           videoId,
           error: error.message,
           score: 0,

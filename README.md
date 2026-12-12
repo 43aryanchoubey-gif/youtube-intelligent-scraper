@@ -13,7 +13,7 @@ Automatically scrape YouTube channels, download transcripts, analyze content wit
 - ✅ **Download Transcripts** - Get video captions/subtitles (free, no API quota!)
 - ✅ **AI Relevance Analysis** - Claude AI scores videos based on your interests (0-100)
 - ✅ **Smart Recommendations** - Suggests watch order, learning level, prerequisites
-- ✅ **SQLite Database** - Efficient local storage with full-text search
+- ✅ **Supabase (PostgreSQL)** - Cloud database with full-text search
 - ✅ **Export Options** - JSON, CSV, Markdown formats
 - ✅ **CLI Interface** - Easy-to-use command-line tools
 
@@ -210,8 +210,8 @@ youtube-intelligent-scraper/
 │       ├── scrape.js           # Scraping CLI
 │       ├── analyze.js          # Analysis CLI
 │       └── export.js           # Export CLI
-├── data/
-│   └── youtube.db              # SQLite database
+├── supabase/
+│   └── schema.sql              # Supabase (PostgreSQL) schema
 ├── exports/                    # Exported files
 ├── .env                        # Your API keys
 ├── package.json
@@ -248,7 +248,7 @@ youtube-intelligent-scraper/
 - Gets list of all video IDs from channel
 - Retrieves video metadata (title, description, views, etc.)
 - Downloads transcripts using free scraping method
-- Stores everything in SQLite database
+- Stores everything in Supabase (PostgreSQL)
 
 ### 2. AI Analysis Phase
 - Reads video details + transcript from database
@@ -325,10 +325,10 @@ await scrapeMultipleChannels(channels, {
 - Auto-generated captions might not be available in English
 - This is normal, the scraper will skip these videos
 
-### "Database locked"
-- Close any other processes using the database
-- Delete `youtube.db-shm` and `youtube.db-wal` files
-- Re-run `npm run init-db`
+### Database connection errors
+- Check `NEXT_PUBLIC_SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY` are set in `.env`
+- Confirm you have run `supabase/schema.sql` in the Supabase SQL editor
+- Run `npm run init-db` for the setup steps
 
 ---
 
@@ -374,7 +374,7 @@ MIT License - Do whatever you want with this code!
 - [YouTube Data API Documentation](https://developers.google.com/youtube/v3)
 - [Anthropic Claude API Docs](https://docs.anthropic.com/)
 - [youtube-transcript Package](https://www.npmjs.com/package/youtube-transcript)
-- [Better SQLite3](https://github.com/WiseLibs/better-sqlite3)
+- [Supabase](https://supabase.com/docs)
 
 ---
 

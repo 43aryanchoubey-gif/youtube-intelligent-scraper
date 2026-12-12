@@ -106,8 +106,10 @@ YOUTUBE_API_KEY=AIzaSyXXXXXXXXXXXXXXXXXXXXXXXX
 # Anthropic Claude API Key (paste your key here)
 ANTHROPIC_API_KEY=sk-ant-XXXXXXXXXXXXXXXXXXXXXXXX
 
-# Database Configuration
-DATABASE_URL=./data/youtube.db
+# Supabase Configuration (get these from Supabase project settings > API)
+NEXT_PUBLIC_SUPABASE_URL=https://your-project-id.supabase.co
+NEXT_PUBLIC_SUPABASE_ANON_KEY=your-anon-key-here
+SUPABASE_SERVICE_ROLE_KEY=your-service-role-key-here
 
 # Environment
 NODE_ENV=development

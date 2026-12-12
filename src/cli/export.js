@@ -7,8 +7,9 @@
 
 import { Command } from 'commander';
 import chalk from 'chalk';
-import { writeFileSync } from 'fs';
-import { getDatabase } from '../database/migrations.js';
+import { writeFileSync, mkdirSync } from 'fs';
+import { dirname } from 'path';
+import { getScoredVideos } from '../database/queries.js';
 import { formatDuration } from '../scraper/youtube-api.js';
 
 const program = new Command();
@@ -23,46 +24,34 @@ program
   .description('Export to JSON file')
   .option('-o, --output <file>', 'Output file path', './exports/recommendations.json')
   .option('-m, --min-score <number>', 'Minimum relevance score', '0')
-  .action((options) => {
+  .action(async (options) => {
     try {
-      const db = getDatabase();
       const minScore = parseInt(options.minScore);
+      const rows = await getScoredVideos(minScore);
 
-      const videos = db.prepare(`
-        SELECT
-          v.id,
-          v.title,
-          v.description,
-          v.url,
-          v.duration,
-          v.views,
-          v.upload_date,
-          c.name as channel_name,
-          c.url as channel_url,
-          r.score,
-          r.key_topics,
-          r.estimated_learning_value,
-          r.watch_priority,
-          r.prerequisites,
-          r.key_takeaways,
-          r.reasoning,
-          t.full_text as transcript
-        FROM videos v
-        JOIN channels c ON v.channel_id = c.id
-        LEFT JOIN relevance_scores r ON v.id = r.video_id
-        LEFT JOIN transcripts t ON v.id = t.video_id
-        WHERE r.score >= ?
-        ORDER BY r.score DESC
-      `).all(minScore);
-
-      // Parse JSON fields
-      const formattedVideos = videos.map(v => ({
-        ...v,
-        key_topics: JSON.parse(v.key_topics || '[]'),
-        prerequisites: JSON.parse(v.prerequisites || '[]'),
-        key_takeaways: JSON.parse(v.key_takeaways || '[]'),
-        duration_formatted: formatDuration(v.duration)
-      }));
+      const formattedVideos = rows.map(r => {
+        const v = r.videos || {};
+        return {
+          id: v.id,
+          title: v.title,
+          description: v.description,
+          url: v.url,
+          duration: v.duration,
+          views: v.views,
+          upload_date: v.upload_date,
+          channel_name: v.channels?.name || null,
+          channel_url: v.channels?.url || null,
+          score: r.score,
+          key_topics: JSON.parse(r.key_topics || '[]'),
+          estimated_learning_value: r.estimated_learning_value,
+          watch_priority: r.watch_priority,
+          prerequisites: JSON.parse(r.prerequisites || '[]'),
+          key_takeaways: JSON.parse(r.key_takeaways || '[]'),
+          reasoning: r.reasoning,
+          transcript: v.transcripts?.[0]?.full_text || null,
+          duration_formatted: formatDuration(v.duration),
+        };
+      });
 
       const output = {
         exported_at: new Date().toISOString(),
@@ -71,10 +60,10 @@ program
         videos: formattedVideos
       };
 
+      mkdirSync(dirname(options.output), { recursive: true });
       writeFileSync(options.output, JSON.stringify(output, null, 2));
 
       console.log(chalk.green(`\n✅ Exported ${formattedVideos.length} videos to ${options.output}\n`));
-      db.close();
 
     } catch (error) {
       console.error(chalk.red(`\n❌ Error: ${error.message}`));
@@ -87,28 +76,10 @@ program
   .description('Export to CSV file')
   .option('-o, --output <file>', 'Output file path', './exports/recommendations.csv')
   .option('-m, --min-score <number>', 'Minimum relevance score', '0')
-  .action((options) => {
+  .action(async (options) => {
     try {
-      const db = getDatabase();
       const minScore = parseInt(options.minScore);
-
-      const videos = db.prepare(`
-        SELECT
-          v.title,
-          c.name as channel,
-          r.score,
-          v.duration,
-          v.views,
-          v.upload_date,
-          r.estimated_learning_value as level,
-          r.key_topics,
-          v.url
-        FROM videos v
-        JOIN channels c ON v.channel_id = c.id
-        LEFT JOIN relevance_scores r ON v.id = r.video_id
-        WHERE r.score >= ?
-        ORDER BY r.score DESC
-      `).all(minScore);
+      const rows = await getScoredVideos(minScore);
 
       // CSV header
       const csvLines = [
@@ -116,24 +87,25 @@ program
       ];
 
       // CSV rows
-      videos.forEach(v => {
-        const topics = JSON.parse(v.key_topics || '[]').join('; ');
+      rows.forEach(r => {
+        const v = r.videos || {};
+        const topics = JSON.parse(r.key_topics || '[]').join('; ');
         const duration = formatDuration(v.duration);
-        const uploadDate = new Date(v.upload_date).toLocaleDateString();
+        const uploadDate = v.upload_date ? new Date(v.upload_date).toLocaleDateString() : '';
 
         // Escape commas in fields
-        const title = `"${v.title.replace(/"/g, '""')}"`;
-        const channel = `"${v.channel.replace(/"/g, '""')}"`;
+        const title = `"${(v.title || '').replace(/"/g, '""')}"`;
+        const channel = `"${(v.channels?.name || '').replace(/"/g, '""')}"`;
 
         csvLines.push(
-          `${title},${channel},${v.score},${duration},${v.views},${uploadDate},${v.level},"${topics}",${v.url}`
+          `${title},${channel},${r.score},${duration},${v.views},${uploadDate},${r.estimated_learning_value},"${topics}",${v.url}`
         );
       });
 
+      mkdirSync(dirname(options.output), { recursive: true });
       writeFileSync(options.output, csvLines.join('\n'));
 
-      console.log(chalk.green(`\n✅ Exported ${videos.length} videos to ${options.output}\n`));
-      db.close();
+      console.log(chalk.green(`\n✅ Exported ${rows.length} videos to ${options.output}\n`));
 
     } catch (error) {
       console.error(chalk.red(`\n❌ Error: ${error.message}`));
@@ -146,60 +118,38 @@ program
   .description('Export to Markdown file')
   .option('-o, --output <file>', 'Output file path', './exports/recommendations.md')
   .option('-m, --min-score <number>', 'Minimum relevance score', '70')
-  .action((options) => {
+  .action(async (options) => {
     try {
-      const db = getDatabase();
       const minScore = parseInt(options.minScore);
-
-      const videos = db.prepare(`
-        SELECT
-          v.title,
-          v.description,
-          v.url,
-          v.duration,
-          v.views,
-          v.upload_date,
-          c.name as channel_name,
-          r.score,
-          r.key_topics,
-          r.estimated_learning_value,
-          r.watch_priority,
-          r.prerequisites,
-          r.key_takeaways,
-          r.reasoning
-        FROM videos v
-        JOIN channels c ON v.channel_id = c.id
-        LEFT JOIN relevance_scores r ON v.id = r.video_id
-        WHERE r.score >= ?
-        ORDER BY r.score DESC
-      `).all(minScore);
+      const rows = await getScoredVideos(minScore);
 
       const lines = [
         '# YouTube Learning Recommendations',
         '',
         `**Generated:** ${new Date().toLocaleDateString()}`,
-        `**Total Videos:** ${videos.length}`,
+        `**Total Videos:** ${rows.length}`,
         `**Minimum Score:** ${minScore}/100`,
         '',
         '---',
         ''
       ];
 
-      videos.forEach((v, idx) => {
-        const topics = JSON.parse(v.key_topics || '[]').join(', ');
-        const prerequisites = JSON.parse(v.prerequisites || '[]');
-        const takeaways = JSON.parse(v.key_takeaways || '[]');
+      rows.forEach((r, idx) => {
+        const v = r.videos || {};
+        const topics = JSON.parse(r.key_topics || '[]').join(', ');
+        const prerequisites = JSON.parse(r.prerequisites || '[]');
+        const takeaways = JSON.parse(r.key_takeaways || '[]');
 
         lines.push(`## ${idx + 1}. ${v.title}`);
         lines.push('');
-        lines.push(`**Score:** ${v.score}/100 | **Level:** ${v.estimated_learning_value} | **Priority:** ${v.watch_priority}`);
-        lines.push(`**Channel:** ${v.channel_name}`);
-        lines.push(`**Duration:** ${formatDuration(v.duration)} | **Views:** ${v.views.toLocaleString()}`);
-        lines.push(`**Upload Date:** ${new Date(v.upload_date).toLocaleDateString()}`);
+        lines.push(`**Score:** ${r.score}/100 | **Level:** ${r.estimated_learning_value} | **Priority:** ${r.watch_priority}`);
+        lines.push(`**Channel:** ${v.channels?.name || 'Unknown'}`);
+        lines.push(`**Duration:** ${formatDuration(v.duration)} | **Views:** ${(v.views || 0).toLocaleString()}`);
+        lines.push(`**Upload Date:** ${v.upload_date ? new Date(v.upload_date).toLocaleDateString() : 'Unknown'}`);
         lines.push('');
         lines.push(`**Topics:** ${topics}`);
         lines.push('');
-        lines.push(`**Why Watch:** ${v.reasoning}`);
+        lines.push(`**Why Watch:** ${r.reasoning}`);
         lines.push('');
 
         if (prerequisites.length > 0) {
@@ -220,10 +170,10 @@ program
         lines.push('');
       });
 
+      mkdirSync(dirname(options.output), { recursive: true });
       writeFileSync(options.output, lines.join('\n'));
 
-      console.log(chalk.green(`\n✅ Exported ${videos.length} videos to ${options.output}\n`));
-      db.close();
+      console.log(chalk.green(`\n✅ Exported ${rows.length} videos to ${options.output}\n`));
 
     } catch (error) {
       console.error(chalk.red(`\n❌ Error: ${error.message}`));

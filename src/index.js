@@ -3,11 +3,11 @@
  * Programmatic API for scraping and analyzing YouTube channels
  */
 
-export { scrapeChannel, scrapeMultipleChannels, getScrapingStats } from './scraper/channel-scraper.js';
+export { scrapeChannel, scrapeMultipleChannels } from './scraper/channel-scraper.js';
 export { getVideoTranscript, batchGetTranscripts, extractKeyPhrases } from './scraper/transcript.js';
 export { getChannelDetails, getChannelVideoIds, getVideosDetails, formatDuration, formatViews } from './scraper/youtube-api.js';
 export { analyzeVideoRelevance, analyzeMultipleVideos, getUserInterests } from './ai/relevance.js';
-export { initializeDatabase, getDatabase } from './database/migrations.js';
+export { initializeDatabase } from './database/migrations.js';
 export * as queries from './database/queries.js';
 
 /**

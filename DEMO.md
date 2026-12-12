@@ -407,16 +407,8 @@ npm run scrape channel "@Fireship" --max-videos 100
 # Analyze
 npm run analyze all
 
-# Query database for short, high-value videos
-sqlite3 data/youtube.db "
-  SELECT v.title, v.duration, r.score
-  FROM videos v
-  JOIN relevance_scores r ON v.id = r.video_id
-  WHERE v.duration < 600  -- Less than 10 minutes
-  AND r.score >= 80
-  ORDER BY r.score DESC
-  LIMIT 10
-"
+# Show the top high-value videos
+npm run analyze top 10 --min-score 80
 ```
 
 ### **Example 2: Compare Channel Quality**
