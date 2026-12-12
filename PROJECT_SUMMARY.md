@@ -4,7 +4,7 @@
 
 **Created:** 13 March 2026
 **Build Time:** ~2 hours
-**Tech Stack:** Node.js + YouTube API + Claude AI + SQLite
+**Tech Stack:** Node.js + YouTube API + Claude AI + Supabase (PostgreSQL)
 
 ---
 
@@ -42,7 +42,7 @@ youtube-intelligent-scraper/
 │   │   └── export.js            # Export CLI
 │   └── index.js                 # Programmatic API
 ├── data/
-│   └── youtube.db               # SQLite database
+│   └── (all data lives in Supabase — PostgreSQL)
 ├── exports/                     # Exported files
 ├── CLAUDE.md                    # Project documentation
 ├── README.md                    # Full documentation
@@ -125,7 +125,7 @@ npm run export markdown --output my-learning-path.md
 - ✅ Reasoning explanation
 
 ### Database
-- ✅ SQLite with optimized schema
+- ✅ Supabase (PostgreSQL) with optimised schema
 - ✅ Full-text search capability
 - ✅ Relationship integrity (foreign keys)
 - ✅ Indexed queries for performance
@@ -202,7 +202,7 @@ npm run export markdown --output my-learning-path.md
 
 ### Dependencies
 - `@anthropic-ai/sdk` - Claude AI integration
-- `better-sqlite3` - Fast SQLite database
+- `@supabase/supabase-js` - Supabase (PostgreSQL) client
 - `googleapis` - YouTube Data API client
 - `youtube-transcript` - Free transcript scraping
 - `chalk` - Terminal colours
@@ -247,7 +247,7 @@ npm run export markdown --output my-learning-path.md
 - ✅ Project structure
 - ✅ YouTube Data API integration
 - ✅ youtube-transcript integration
-- ✅ SQLite database setup
+- ✅ Supabase (PostgreSQL) setup
 - ✅ CLI commands
 
 ### Phase 2: AI Analysis ✅
