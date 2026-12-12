@@ -278,18 +278,19 @@ Edit `src/ai/relevance.js` to customise the AI analysis prompt for your specific
 
 ### Database Queries
 
+All data access goes through the async helpers in `src/database/queries.js` (Supabase). Example:
+
 ```javascript
-import { getDatabase } from './src/database/migrations.js';
+import { getTopScores, getVideosByChannelId } from './src/database/queries.js';
 
-const db = getDatabase();
+// Top 10 highest-scoring videos (joins in title, channel, url, etc.)
+const top = await getTopScores(10);
 
-// Custom query example
-const videos = db.prepare(`
-  SELECT * FROM videos
-  WHERE duration < 600  -- Videos under 10 minutes
-  AND views > 10000
-`).all();
+// Every video for a given channel id
+const videos = await getVideosByChannelId(channelId);
 ```
+
+For a bespoke query, add a small async function to `queries.js` using the Supabase client (see the existing helpers), rather than writing raw SQL.
 
 ### Batch Processing
 
