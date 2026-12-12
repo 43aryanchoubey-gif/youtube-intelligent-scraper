@@ -8,9 +8,9 @@ import dotenv from 'dotenv';
 import {
   initializeDatabase,
   scrapeChannel,
-  analyzeMultipleVideos,
-  getDatabase
+  analyzeMultipleVideos
 } from './src/index.js';
+import { getTopScores } from './src/database/queries.js';
 
 dotenv.config();
 
@@ -51,31 +51,23 @@ async function main() {
   );
   console.log(`\n   🏆 Top video (score ${topVideo.score}/100):`);
 
-  // Example 3: Query database
+  // Example 3: Query the database (via the async Supabase helpers in queries.js)
   console.log('\n📊 Example 3: Database Queries\n');
-  const db = getDatabase();
 
-  // Get all videos with scores ≥ 70
-  const highScoreVideos = db.prepare(`
-    SELECT
-      v.title,
-      r.score,
-      r.estimated_learning_value as level,
-      r.key_topics
-    FROM videos v
-    JOIN relevance_scores r ON v.id = r.video_id
-    WHERE r.score >= 70
-    ORDER BY r.score DESC
-  `).all();
+  // Get top-scored videos, then keep those scoring ≥ 70
+  const topScores = await getTopScores(50);
+  const highScoreVideos = topScores.filter(r => r.score >= 70);
 
   console.log(`Found ${highScoreVideos.length} high-scoring videos:`);
-  highScoreVideos.slice(0, 3).forEach(v => {
-    const topics = JSON.parse(v.key_topics || '[]').join(', ');
-    console.log(`   • ${v.title.substring(0, 50)}... (${v.score}/100, ${v.level})`);
+  highScoreVideos.slice(0, 3).forEach(r => {
+    const title = r.videos?.title ?? '(unknown title)';
+    const level = r.estimated_learning_value ?? 'n/a';
+    const topics = Array.isArray(r.key_topics)
+      ? r.key_topics.join(', ')
+      : JSON.parse(r.key_topics || '[]').join(', ');
+    console.log(`   • ${title.substring(0, 50)}... (${r.score}/100, ${level})`);
     console.log(`     Topics: ${topics}`);
   });
-
-  db.close();
 
   console.log('\n✨ Example complete!\n');
   console.log('💡 Try running the CLI commands:');
